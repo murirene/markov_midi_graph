@@ -42,3 +42,21 @@ export async function getGraph(): Promise<getGraphResponse> {
     return { nodes: n, edges: e }
   })
 }
+
+export async function addNode(
+  value: string | null,
+  x: number,
+  y: number,
+): Promise<Node> {
+  const result = await query(
+    "INSERT into node (value, x, y) values ($1, $2, $3) RETURNING * ",
+    [value, x, y],
+  )
+
+  return {
+    nodeId: result.rows[0].node_id,
+    value: result.rows[0].value,
+    x: result.rows[0].x,
+    y: result.rows[0].y,
+  }
+}

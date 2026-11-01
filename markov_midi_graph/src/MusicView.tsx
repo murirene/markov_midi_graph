@@ -27,20 +27,21 @@ export function MusicView() {
     return { midiGraph: g }
   })
 
+  // loads initial graph
   useEffect(() => {
     fetch("/api/graph/")
       .then((response) => response.json())
       .then((data) => {
-         const g = new Graph<string>()
-         data.nodes.forEach( node => {
-            g.addNode(node.nodeId, node.value, {x: node.x, y: node.y})
-         })
+        const g = new Graph<string>()
+        data.nodes.forEach((node) => {
+          g.addNode(node.nodeId, node.value, { x: node.x, y: node.y })
+        })
 
-         data.edges.forEach( edge => {
-            g.getNode(edge.fromNodeId)?.addNeighbor(edge.toNodeId, edge.weight)
-         })
+        data.edges.forEach((edge) => {
+          g.getNode(edge.fromNodeId)?.addNeighbor(edge.toNodeId, edge.weight)
+        })
 
-         dispatch({type: 'load graph', graph: g})
+        dispatch({ type: "load graph", graph: g })
       })
   }, [])
 
@@ -59,6 +60,7 @@ export function MusicView() {
     }
   }, [])
 
+  // kickoff re-simulation when the window is resized
   useEffect(() => {
     if (simulationRef.current == null) return
 
@@ -139,10 +141,30 @@ export function MusicView() {
         fill={`hsl(${viewColor}, 100%, 50%)`}
         onClick={(event) => {
           console.log("rect was clicked")
-          dispatch({
-            type: "add node",
-            coordinate: { x: event.clientX, y: event.clientY },
+          fetch("/api/nodes/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              value: "",
+              x: event.clientX,
+              y: event.clientY,
+            }),
           })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error(`Request failed: ${response.status}`)
+              }
+
+              return response.json()
+            })
+            .then((data) => {
+              dispatch({
+                type: "add node",
+                node: data.node,
+              })
+            })
         }}
       />
       {state.midiGraph.getNodes().map((n) => (
