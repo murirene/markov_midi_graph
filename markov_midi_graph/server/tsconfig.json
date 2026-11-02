@@ -1,4 +1,5 @@
 {
+  "extends": "../../markov_midi_graph/tsconfig.base.json",
   // Type-checking only. Node 24 runs the .ts files directly by stripping types,
   // so nothing is compiled to JavaScript and there is no build step.
   "compilerOptions": {

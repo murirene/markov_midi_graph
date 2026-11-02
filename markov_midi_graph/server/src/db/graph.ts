@@ -1,11 +1,5 @@
 import { query } from "./pool.ts"
-
-export type Node = {
-  nodeId: number
-  value: string | null
-  x: number
-  y: number
-}
+import type { Node } from "@shared/apiTypes.ts"
 
 export type Edge = {
   edgeId: number
@@ -41,6 +35,14 @@ export async function getGraph(): Promise<getGraphResponse> {
 
     return { nodes: n, edges: e }
   })
+}
+
+export async function deleteNode(nodeId: number): Promise<Node | null> {
+  const result = await query("DELETE FROM node WHERE node_id=$1 RETURNING node_id as \"nodeId\", value, x, y", [nodeId])
+  
+  if(result == null) return null
+
+  return {nodeId: result.rows[0].nodeId, value: result.rows[0].value, x: result.rows[0].x, y: result.rows[0].y}
 }
 
 export async function addNode(
