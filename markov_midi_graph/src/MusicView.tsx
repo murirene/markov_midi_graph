@@ -27,6 +27,15 @@ export function MusicView() {
     return { midiGraph: g }
   })
 
+  const handleGraphCmds = (key: string) => {
+    if((key == "d" || key == "D") && selectedNodeId > -1) {
+      console.log(`delete the node ${selectedNodeId}`)
+      //setSelectedNodeId(-1)
+      dispatch({type: "delete node", nodeId: selectedNodeId})
+    }
+    debugger;
+  }
+
   // loads initial graph
   useEffect(() => {
     fetch("/api/graph/")
@@ -45,6 +54,19 @@ export function MusicView() {
       })
   }, [])
 
+  // detect user delete commands
+  useEffect(() => {
+    const keyEventHandler = (keyCmd) => {
+      handleGraphCmds(keyCmd.key)
+    }
+    
+    // listen to special editor commands
+    // 'd' + selected node means delete
+    window.addEventListener("keydown", keyEventHandler)
+
+    return () => window.removeEventListener("keydown", keyEventHandler)
+  }, [selectedNodeId])
+ 
   // add and dislodge resize listeners for window changes
   useEffect(() => {
     const handleViewResize = () => {

@@ -30,6 +30,10 @@ export default function graphReducer(
         }),
       }
     }
+    case "delete node": {
+      const newGraph = state.midiGraph.clone().removeNode(action.nodeId)
+      return { midiGraph: newGraph }
+    }
     case "load graph": {
       return { midiGraph: action.graph }
     }
