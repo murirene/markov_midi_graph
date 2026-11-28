@@ -198,6 +198,9 @@ export function MusicView() {
           coordinate={{ ...(displayNodes.get(n.nodeId) ?? n.coordinate) }}
           onSelected={() => setSelectedNodeId(n.nodeId)}
           isSelected={selectedNodeId === n.nodeId}
+          onPointerDown={(e) =>
+            console.log(`mouse on ${n.nodeId} (${e.clientX}, ${e.clientY})`)
+          }
         />
       ))}
     </svg>
