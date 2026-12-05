@@ -4,6 +4,8 @@ import graphReducer from "./graphReducer"
 import Graph from "./datastructure/Graph"
 import Note from "./Note.tsx"
 import { type Coordinate } from "./datastructure/Node"
+import { handleGraphCmds } from "./graphInputHandler.ts"
+import { createNode, fetchGraph } from "./graphServerHandler.ts"
 
 type DisplayNode = {
   nodeId: number
@@ -27,33 +29,14 @@ export function MusicView() {
     return { midiGraph: g }
   })
 
-  const handleGraphCmds = async (key: string) => {
-    if ((key == "d" || key == "D") && selectedNodeId > -1) {
-      console.log(`delete the node ${selectedNodeId}`)
-      //setSelectedNodeId(-1)
-      await fetch(`api/nodes/${selectedNodeId}`, {
-        method: "DELETE",
-      }).then((resolved, rejected) => {
-        dispatch({ type: "delete node", nodeId: selectedNodeId })
-      })
-    }
-  }
-
   // loads initial graph
   useEffect(() => {
-    fetch("/api/graph/")
-      .then((response) => response.json())
-      .then((data) => {
-        const g = new Graph<string>()
-        data.nodes.forEach((node) => {
-          g.addNode(node.nodeId, node.value, { x: node.x, y: node.y })
-        })
-
-        data.edges.forEach((edge) => {
-          g.getNode(edge.fromNodeId)?.addNeighbor(edge.toNodeId, edge.weight)
-        })
-
-        dispatch({ type: "load graph", graph: g })
+    fetchGraph()
+      .then((loadGraphAction) => {
+        dispatch(loadGraphAction)
+      })
+      .catch((err) => {
+        console.log(`failed to load graph ${err.message}`)
       })
   }, [])
 
@@ -164,32 +147,13 @@ export function MusicView() {
         width={viewWidth}
         height={viewHeight}
         fill={`hsl(${viewColor}, 100%, 50%)`}
-        onClick={(event) => {
-          console.log("rect was clicked")
-          fetch("/api/nodes/", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              value: "",
-              x: event.clientX,
-              y: event.clientY,
+        onClick={async (event) => {
+          dispatch(
+            await createNode({
+              coordinate: { x: event.clientX, y: event.clientY },
             }),
-          })
-            .then((response) => {
-              if (!response.ok) {
-                throw new Error(`Request failed: ${response.status}`)
-              }
-
-              return response.json()
-            })
-            .then((data) => {
-              dispatch({
-                type: "add node",
-                node: data.node,
-              })
-            })
+          ).catch((err) => console.log(`failed to create node ${err.message}`))
+          console.log("rect was clicked")
         }}
       />
       {state.midiGraph.getNodes().map((n) => (
